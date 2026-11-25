@@ -1,0 +1,151 @@
+
+/* 1. The tall runway determines how long the user must scroll */
+.scroll-runway {
+    height: 300vh; /* 3x screen height = longer, smoother animation */
+    position: relative;
+
+    /* Create a named timeline tracking this wrapper's scroll progress */
+    view-timeline-name: --lock-timeline;
+    view-timeline-axis: block;
+}
+
+/* 2. The sticky stage freezes the view on screen */
+.sticky-stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+}
+
+/* Full-screen, transparent hero that holds the animation */
+.hero {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    container-type: size; /* lets the animation use cqw/cqh, relative to the hero */
+    display: grid;
+    grid-template-rows: 100%; /* one track that fills the hero, so place-items centres shapes vertically */
+    grid-template-columns: 100%;
+    place-items: center;
+    background: transparent;
+}
+
+/* Put every shape in the same grid cell. Without this, auto-placement stacks them in
+   separate rows, which pushes them off-centre and breaks the off-screen end points. */
+.hero > * {
+    grid-area: 1 / 1;
+    color: #0f172a;
+    overflow: hidden;
+}
+
+.hero-text {
+    position: absolute;
+    top: 24px;
+    left: 0;
+    right: 0;
+    margin: 0;
+    text-align: center;
+    font-family: system-ui, sans-serif;
+}
+
+/* 3. Each shape animates while the stage stays pinned */
+
+/* The arc keyframes (move-in-arc) are generated per shape in script.js, so each
+   shape gets its own random start edge, end edge and apex direction. */
+
+/* Hidden until its turn starts, so the shapes don't pile up at the start point */
+@keyframes reveal {
+    0%    { visibility: hidden; }
+    0.01% { visibility: visible; }
+    100%  { visibility: visible; }
+}
+
+/* Shared by every shape. Each shape sets its own --start (where its turn begins
+   within the pinned section). Each turn lasts 25% of the cover range, and the last
+   one ends at 75%, which is when the stage unpins and the scroll lock is released. */
+.pentagon,
+.shape {
+    position: relative;
+    animation: reveal linear both; /* script.js sets the arc keyframes for each shape */
+    animation-timeline: --lock-timeline;
+    animation-range: cover var(--start) cover calc(var(--start) + 25%);
+}
+
+.pentagon {
+    --start: 50%;
+    width: 230px;
+    aspect-ratio: 1 / 0.95; /* Keeps the pentagon geometrically regular */
+    background-color: #4169e1;
+    clip-path: polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%);
+    color: white;
+    display: grid;
+    place-items: center;
+}
+
+.shape {
+    width: 140px;
+    height: 140px;
+}
+
+.shape-triangle {
+    --start: 35%;
+    background: #f59e0b;
+    clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+}
+
+.shape-square {
+    --start: 40%;
+    background: #10b981;
+    width: 125px;
+    height: 125px;
+}
+
+.shape-circle {
+    --start: 45%;
+    background: #ef4444;
+    width: 125px;
+    height: 125px;
+    border-radius: 50%;
+}
+
+.shape-hexagon {
+    --start: 30%;
+    background: #8b5cf6;
+    width: 150px;
+    height: 150px;
+    clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0% 50%);
+}
+
+.shape-star {
+    --start: 25%;
+    background: #ec4899;
+    width: 150px;
+    height: 150px;
+    clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+
+/* Remove the default body margin so the black section can reach the screen edges */
+body {
+    margin: 0;
+}
+
+.name-hero {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    width: 100%;
+    height: 100vh;
+    background-color: black;
+}
+.oi-regular {
+    font-family: "Oi", serif;
+    font-weight: 400;
+    font-style: normal;
+    font-size: 5rem;
+    color: white;
+}
+
+
