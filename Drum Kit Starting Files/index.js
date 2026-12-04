@@ -6,6 +6,7 @@ for (const child of document.getElementsByClassName("set")[0].children){
         var buttonInnerHTML = this.innerHTML;
 
         playSound(buttonInnerHTML);
+        buttonAnimation(buttonInnerHTML);
     });
 }
 
@@ -14,6 +15,7 @@ audio.play();
 
 document.addEventListener("keydown", function(event){
     playSound(event.key)
+    buttonAnimation(event.key);
 });
 
 function playSound(letter){
@@ -47,4 +49,12 @@ function playSound(letter){
             kick.play();
             break;
     }
+}
+
+function buttonAnimation(buttonClass){
+    var activeButton = document.querySelector("."+buttonClass);
+    activeButton.classList.add("pressed");
+    setTimeout(function () {
+        activeButton.classList.remove("pressed");
+    }, 100)
 }
